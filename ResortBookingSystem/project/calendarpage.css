@@ -1,0 +1,164 @@
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --sand: #f5ede0; --ocean: #1a4a5c; --ocean-mid: #2d7a8a;
+            --ocean-light: #5ba8b5; --foam: #c8eaf0; --gold: #c9a84c;
+            --gold-light: #e8c96a; --bark: #6b4c2a; --white: #fefcf8;
+            --in-range: #e0f4f8;
+        }
+        body { font-family: 'DM Sans', sans-serif; background: var(--sand); color: var(--ocean); min-height: 100vh; }
+
+        .topbar { background: var(--ocean); padding: 16px 28px; display: flex; align-items: center; justify-content: space-between; }
+        .topbar-brand { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: var(--white); font-weight: 300; letter-spacing: 0.05em; }
+        .topbar-back { color: var(--gold-light); text-decoration: none; font-size: 0.82rem; letter-spacing: 0.06em; font-weight: 500; transition: opacity 0.2s; }
+        .topbar-back:hover { opacity: 0.7; }
+
+        .steps { display: flex; justify-content: center; padding: 22px 20px 0; }
+        .step { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 500; letter-spacing: 0.04em; color: #aaa; }
+        .step.done { color: var(--ocean-mid); }
+        .step.active { color: var(--ocean); }
+        .step.active .step-dot { background: var(--gold); border-color: var(--gold); color: white; }
+        .step.done  .step-dot { background: var(--ocean-mid); border-color: var(--ocean-mid); color: white; }
+        .step-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #ccc; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 600; background: white; flex-shrink: 0; }
+        .step-line { width: 48px; height: 2px; background: #ddd; margin: 0 4px; }
+
+        .page-body { max-width: 860px; margin: 0 auto; padding: 40px 24px 80px; }
+        .page-title { text-align: center; margin-bottom: 24px; }
+        .room-pill { display: inline-flex; align-items: center; gap: 8px; background: var(--ocean); color: var(--white); padding: 6px 18px; border-radius: 30px; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.06em; margin-bottom: 14px; }
+        .page-title h2 { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem, 4vw, 2.6rem); font-weight: 400; color: var(--ocean); }
+        .page-title p { margin-top: 10px; font-size: 0.88rem; color: var(--bark); font-weight: 300; }
+
+        /* Error banner */
+        .error-banner { background: #fde8e6; border: 1px solid #f5c6c2; border-radius: 12px; padding: 12px 18px; margin-bottom: 18px; font-size: 0.82rem; color: #c0392b; }
+
+        /* Avail banner */
+        .avail-banner { display: flex; align-items: center; gap: 10px; background: var(--foam); border-radius: 12px; padding: 12px 18px; margin-bottom: 16px; font-size: 0.82rem; color: var(--ocean); }
+        .avail-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; background: var(--ocean-mid); }
+
+        /* Legend */
+        .legend { display: flex; gap: 16px; justify-content: center; margin-bottom: 18px; flex-wrap: wrap; }
+        .legend-item { display: flex; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--bark); }
+        .legend-swatch { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+        .ls-avail  { background: var(--white); border: 2px solid var(--ocean-light); }
+        .ls-sel    { background: var(--ocean); }
+        .ls-full   { background: #f5c6c2; border: 2px solid #d88; }
+        .ls-today  { background: white; border: 2px solid var(--gold); }
+
+        /* Calendar */
+        .calendar-card { background: var(--white); border-radius: 22px; box-shadow: 0 8px 40px rgba(26,74,92,0.1); padding: 32px; margin-bottom: 28px; opacity: 0; animation: fadeUp 0.5s 0.05s forwards; }
+        @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+        .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+        .cal-nav { background: var(--foam); border: none; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 1.1rem; display: flex; align-items: center; justify-content: center; color: var(--ocean); transition: background 0.2s, transform 0.15s; }
+        .cal-nav:hover:not(:disabled) { background: var(--ocean); color: white; transform: scale(1.08); }
+        .cal-nav:disabled { opacity: 0.25; cursor: not-allowed; }
+        .cal-month-title { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 400; color: var(--ocean); }
+
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+        .cal-dow { text-align: center; font-size: 0.7rem; font-weight: 500; letter-spacing: 0.1em; color: var(--ocean-light); text-transform: uppercase; padding: 8px 0; }
+
+        /* Day base */
+        .cal-day {
+            aspect-ratio: 1;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%;
+            font-size: 0.88rem;
+            position: relative;
+            font-weight: 400;
+            user-select: none;
+            transition: background 0.15s, color 0.15s, transform 0.1s;
+        }
+
+        /* ── Clickable / available ── */
+        .cal-day.available {
+            color: var(--ocean);
+            cursor: pointer;
+        }
+        .cal-day.available:hover {
+            background: var(--foam);
+            transform: scale(1.08);
+        }
+
+        /* ── Past dates ── */
+        .cal-day.past {
+            color: #c8bfb4;
+            cursor: default;
+        }
+
+        /* ── Fully booked ── */
+        .cal-day.fully-booked {
+            background: #fde8e6 !important;
+            color: #c0392b !important;
+            cursor: not-allowed !important;
+            text-decoration: line-through;
+            opacity: 0.85;
+        }
+        .cal-day.fully-booked:hover { transform: none !important; }
+
+        /* ── Today dot ── */
+        .cal-day.is-today::after {
+            content: '';
+            position: absolute;
+            bottom: 3px; left: 50%;
+            transform: translateX(-50%);
+            width: 4px; height: 4px;
+            border-radius: 50%;
+            background: var(--gold);
+        }
+        .cal-day.fully-booked.is-today::after { background: #c0392b; }
+
+        /* ── Selected check-in ── */
+        .cal-day.selected-start {
+            background: var(--ocean) !important;
+            color: white !important;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* ── In range ── */
+        .cal-day.in-range {
+            background: var(--in-range);
+            border-radius: 0;
+            color: var(--ocean);
+            cursor: default;
+        }
+
+        /* ── Checkout marker ── */
+        .cal-day.selected-end {
+            background: var(--ocean-mid) !important;
+            color: white !important;
+            border-radius: 50% !important;
+            cursor: default;
+        }
+
+        /* ── Range blocked (in-range but fully booked) ── */
+        .cal-day.range-conflict {
+            background: #ffe0dc !important;
+            color: #c0392b !important;
+            border-radius: 0;
+            cursor: not-allowed;
+        }
+
+        /* Duration card */
+        .duration-card { background: var(--white); border-radius: 22px; box-shadow: 0 8px 40px rgba(26,74,92,0.1); padding: 28px 32px; opacity: 0; animation: fadeUp 0.5s 0.15s forwards; }
+        .duration-label { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; font-weight: 400; color: var(--ocean); margin-bottom: 20px; }
+        .duration-controls { display: flex; align-items: center; gap: 20px; }
+        .dur-btn { width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--ocean); background: transparent; color: var(--ocean); font-size: 1.5rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; line-height: 1; }
+        .dur-btn:hover { background: var(--ocean); color: white; }
+        .dur-display { font-family: 'Cormorant Garamond', serif; font-size: 2.4rem; font-weight: 300; color: var(--ocean); min-width: 60px; text-align: center; }
+        .dur-unit { font-size: 0.85rem; color: var(--bark); font-weight: 300; }
+
+        .booking-summary { margin-top: 22px; padding: 16px 20px; background: var(--foam); border-radius: 14px; display: none; }
+        .booking-summary.show { display: block; }
+        .summary-row { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 6px; }
+        .summary-row:last-child { margin-bottom: 0; }
+        .summary-row .lbl { font-weight: 300; color: var(--bark); }
+        .summary-row .val { font-weight: 500; color: var(--ocean); }
+
+        .conflict-msg { margin-top: 14px; padding: 12px 18px; background: #fde8e6; border: 1px solid #f5c6c2; border-radius: 10px; color: #c0392b; font-size: 0.83rem; display: none; }
+        .conflict-msg.show { display: block; }
+
+        .cta-bar { text-align: center; padding-top: 32px; }
+        .btn-primary { background: linear-gradient(135deg, var(--ocean), var(--ocean-mid)); color: white; border: none; padding: 16px 52px; border-radius: 50px; font-family: 'DM Sans', sans-serif; font-size: 0.92rem; font-weight: 500; letter-spacing: 0.08em; cursor: pointer; transition: all 0.3s; box-shadow: 0 8px 28px rgba(26,74,92,0.3); text-transform: uppercase; }
+        .btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(26,74,92,0.4); }
+        .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+        .hint { margin-top: 14px; font-size: 0.82rem; color: #999; font-style: italic; }
